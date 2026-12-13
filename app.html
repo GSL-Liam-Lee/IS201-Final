@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find a small weekend adventure that fits your time, mood, and budget.">
+  <title>Tiny Adventure Planner</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #263d35;
+      --moss: #6b8169;
+      --cream: #f4f0e5;
+      --paper: #fbfaf6;
+      --clay: #c97b5f;
+      --ink: #25322c;
+      --soft-ink: #667269;
+      --rule: #e7e4da;
+      --sans: "DM Sans", "Helvetica Neue", sans-serif;
+      --display: "Playfair Display", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 24px; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+    .app { width: min(900px, 100%); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 7px 0 22px; border-bottom: 1px solid var(--rule); }
+    .brand { color: var(--forest); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-decoration: none; }
+    .back { color: var(--soft-ink); font-size: 11px; text-decoration: none; }
+    .back:hover { color: var(--clay); }
+    .intro { padding: 43px 0 26px; }
+    .kicker { margin: 0 0 11px; color: var(--moss); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2 { font-family: var(--display); font-weight: 500; }
+    h1 { margin: 0; font-size: clamp(38px, 7vw, 61px); line-height: 1.08; letter-spacing: -.045em; }
+    h1 em { color: var(--moss); }
+    .intro > p:last-child { max-width: 570px; margin: 15px 0 0; color: var(--soft-ink); }
+    .planner { display: grid; grid-template-columns: .82fr 1.18fr; gap: 18px; align-items: start; }
+    .form-card, .result-card { padding: clamp(20px, 4vw, 34px); border: 1px solid var(--rule); background: #fff; }
+    .form-card { background: #edf0e9; }
+    .form-card h2, .result-card h2 { margin: 0 0 19px; font-size: 25px; letter-spacing: -.02em; }
+    .field { margin-bottom: 18px; }
+    label, legend { display: block; margin-bottom: 7px; color: var(--ink); font-size: 11px; font-weight: 700; }
+    select, input[type="range"] { width: 100%; }
+    select { min-height: 42px; padding: 0 11px; border: 1px solid #d3dbd1; border-radius: 2px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; }
+    fieldset { margin: 0 0 19px; padding: 0; border: 0; }
+    fieldset legend { padding: 0; }
+    .range-label { display: flex; justify-content: space-between; gap: 10px; color: var(--soft-ink); font-size: 10px; }
+    input[type="range"] { accent-color: var(--moss); }
+    .button { width: 100%; min-height: 45px; border: 0; background: var(--forest); color: white; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .18s ease, transform .18s ease; }
+    .button:hover { transform: translateY(-1px); background: var(--moss); }
+    .result-card { min-height: 365px; }
+    .result-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .result-heading h2 { margin-bottom: 0; }
+    .badge { padding: 5px 9px; border-radius: 99px; background: var(--cream); color: var(--moss); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .helper { margin: 9px 0 19px; color: var(--soft-ink); font-size: 11px; }
+    .suggestions { display: grid; gap: 11px; }
+    .suggestion { display: grid; grid-template-columns: 37px 1fr; gap: 12px; padding: 14px; background: var(--paper); border: 1px solid #eeece4; animation: appear .28s ease both; }
+    .suggestion:nth-child(2) { animation-delay: .06s; }
+    .suggestion:nth-child(3) { animation-delay: .12s; }
+    .icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #e8eee7; font-size: 16px; }
+    .suggestion h3 { margin: 0 0 3px; font-size: 13px; }
+    .suggestion p { margin: 0; color: var(--soft-ink); font-size: 11px; }
+    .suggestion .meta { margin-top: 6px; color: var(--moss); font-size: 10px; font-weight: 700; }
+    .empty-state { display: grid; min-height: 230px; place-content: center; text-align: center; }
+    .empty-state span { font-size: 30px; }
+    .empty-state p { max-width: 290px; margin: 8px auto 0; color: var(--soft-ink); font-size: 12px; }
+    .fine-print { margin: 22px 0 0; color: var(--soft-ink); font-size: 10px; text-align: center; }
+    .footer { margin-top: 23px; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--soft-ink); font-size: 10px; text-align: center; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 650px) {
+      body { padding: 18px; }
+      .planner { grid-template-columns: 1fr; }
+      .intro { padding-top: 33px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="scratch.html">FIELD NOTES <span aria-hidden="true">/</span> MINI TOOL</a>
+      <a class="back" href="scratch.html">← Back to the field guide</a>
+    </header>
+    <section class="intro">
+      <p class="kicker">A little less scrolling, a little more strolling</p>
+      <h1>Plan a <em>tiny</em> adventure.</h1>
+      <p>Tell us what your day looks like. Get a few small, low-pressure ideas that fit your time and budget—no reservations or big plans needed.</p>
+    </section>
+
+    <section class="planner" aria-label="Weekend adventure planner">
+      <form class="form-card" id="planner-form">
+        <p class="kicker">Your afternoon</p>
+        <h2>Set the scene</h2>
+        <div class="field">
+          <label for="mood">What sounds good?</label>
+          <select id="mood" name="mood">
+            <option value="any">Surprise me</option>
+            <option value="quiet">Something quiet</option>
+            <option value="curious">A little discovery</option>
+            <option value="social">Something social</option>
+            <option value="outdoors">Fresh air, please</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>How much time do you have?</legend>
+          <div class="range-label"><span>30 minutes</span><output id="time-output" for="time">2 hours</output><span>4 hours</span></div>
+          <input id="time" name="time" type="range" min="30" max="240" step="30" value="120">
+        </fieldset>
+        <div class="field">
+          <label for="budget">Budget per person</label>
+          <select id="budget" name="budget">
+            <option value="0">Free if possible</option>
+            <option value="10">Up to $10</option>
+            <option value="25" selected>Up to $25</option>
+            <option value="50">Up to $50</option>
+          </select>
+        </div>
+        <button class="button" type="submit">Find my tiny adventure <span aria-hidden="true">→</span></button>
+      </form>
+
+      <section class="result-card" aria-live="polite" aria-labelledby="result-title">
+        <div class="result-heading">
+          <div><p class="kicker">Your little list</p><h2 id="result-title">A few ideas to try</h2></div>
+          <span class="badge" id="result-badge">Easy does it</span>
+        </div>
+        <p class="helper" id="result-helper">Adjust the details on the left, then let the day take shape.</p>
+        <div class="suggestions" id="suggestions">
+          <div class="empty-state"><span aria-hidden="true">☼</span><p>Your next good afternoon might be closer than you think.</p></div>
+        </div>
+      </section>
+    </section>
+    <p class="fine-print">Ideas are prompts, not bookings. Check opening hours, weather, and accessibility before heading out.</p>
+    <footer class="footer">A small web app made for noticing the little things.</footer>
+  </main>
+
+  <script>
+    const ideas = [
+      { title: "Take the scenic loop", kind: "outdoors", minutes: 45, cost: 0, icon: "🌿", detail: "Pick a nearby park or trail and walk until you find one detail worth remembering.", tag: "Fresh air · 30–60 min" },
+      { title: "Visit a place you pass by", kind: "curious", minutes: 60, cost: 0, icon: "🏛️", detail: "Drop into a local library, gallery, or community space and explore one room slowly.", tag: "A little discovery · 1 hour" },
+      { title: "Make a pocket photo walk", kind: "curious", minutes: 30, cost: 0, icon: "📷", detail: "Choose a color or shape and take a short walk looking for five examples of it.", tag: "Creative · 30–60 min" },
+      { title: "Find a new reading spot", kind: "quiet", minutes: 60, cost: 0, icon: "📖", detail: "Bring a book to a shady bench or quiet corner and give yourself a chapter with no rush.", tag: "Quiet time · 1 hour" },
+      { title: "Sketch something small", kind: "quiet", minutes: 45, cost: 0, icon: "✏️", detail: "Bring a scrap of paper and draw one leaf, building, or view. The point is noticing, not perfection.", tag: "Make something · 30–60 min" },
+      { title: "Share a neighborhood picnic", kind: "social", minutes: 90, cost: 10, icon: "🧺", detail: "Pack a snack from home, invite a friend, and let conversation choose the route.", tag: "Together · 1–2 hours" },
+      { title: "Try a local treat", kind: "social", minutes: 60, cost: 15, icon: "☕", detail: "Pick a café or bakery you haven’t visited and ask someone what they recommend.", tag: "Local favorite · 1 hour" },
+      { title: "Follow a waterway", kind: "outdoors", minutes: 90, cost: 0, icon: "💧", detail: "Find a public path beside a creek, pond, or river. Go as far as feels good, then turn back.", tag: "Fresh air · 1–2 hours" },
+      { title: "Make a tiny city itinerary", kind: "curious", minutes: 120, cost: 10, icon: "🗺️", detail: "Choose three nearby stops—a mural, a shop window, a plaza—and connect them on foot.", tag: "Explore · 2 hours" },
+      { title: "Catch the golden hour", kind: "outdoors", minutes: 60, cost: 0, icon: "🌅", detail: "Check sunset time, find a public viewpoint, and watch the light change for a few minutes.", tag: "Fresh air · 1 hour" },
+      { title: "Bring a game to the park", kind: "social", minutes: 90, cost: 5, icon: "🃏", detail: "Pack a deck of cards or a small game and invite someone for an easy outdoor hangout.", tag: "Together · 1–2 hours" },
+      { title: "Try a beginner class", kind: "curious", minutes: 120, cost: 25, icon: "🎨", detail: "Look for a drop-in craft, fitness, or community class where you can try something new.", tag: "Learn something · 2 hours" },
+      { title: "Browse a farmers market", kind: "social", minutes: 90, cost: 25, icon: "🍓", detail: "Wander the stalls, chat with a vendor, and choose one seasonal ingredient to take home.", tag: "Local color · 1–2 hours" },
+      { title: "Make a mini nature journal", kind: "quiet", minutes: 120, cost: 10, icon: "🌼", detail: "Take a notebook outside and jot down three things you hear, see, and smell.", tag: "Slow down · 2 hours" },
+      { title: "Take a longer trail break", kind: "outdoors", minutes: 180, cost: 0, icon: "🥾", detail: "Choose a familiar, well-marked local route, check conditions, and bring water for a longer stroll.", tag: "Fresh air · 3 hours" },
+      { title: "Try a new lunch spot", kind: "social", minutes: 120, cost: 40, icon: "🥗", detail: "Choose a locally owned place, bring a friend, and order something you haven’t tried before.", tag: "A shared meal · 2 hours" }
+    ];
+
+    const form = document.querySelector("#planner-form");
+    const mood = document.querySelector("#mood");
+    const time = document.querySelector("#time");
+    const budget = document.querySelector("#budget");
+    const timeOutput = document.querySelector("#time-output");
+    const suggestions = document.querySelector("#suggestions");
+    const resultBadge = document.querySelector("#result-badge");
+    const resultHelper = document.querySelector("#result-helper");
+
+    function formatTime(minutes) {
+      if (minutes < 60) return `${minutes} minutes`;
+      const hours = minutes / 60;
+      return Number.isInteger(hours) ? `${hours} ${hours === 1 ? "hour" : "hours"}` : `${Math.floor(hours)}½ hours`;
+    }
+
+    function updateTimeLabel() {
+      timeOutput.value = formatTime(Number(time.value));
+      timeOutput.textContent = timeOutput.value;
+    }
+
+    function renderIdeas(event) {
+      event?.preventDefault();
+      const availableMinutes = Number(time.value);
+      const maxCost = Number(budget.value);
+      const selectedMood = mood.value;
+      const matches = ideas
+        .filter((idea) => idea.minutes <= availableMinutes && idea.cost <= maxCost)
+        .filter((idea) => selectedMood === "any" || idea.kind === selectedMood || idea.kind === "curious")
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      resultBadge.textContent = selectedMood === "any" ? "A little of everything" : mood.options[mood.selectedIndex].text;
+      resultHelper.textContent = `Ideas for ${formatTime(availableMinutes).toLowerCase()} and a budget of ${maxCost === 0 ? "$0" : `up to $${maxCost}`}.`;
+      suggestions.replaceChildren();
+
+      if (matches.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        const icon = document.createElement("span");
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "☼";
+        const message = document.createElement("p");
+        message.textContent = "No ideas fit those settings just yet. Try adding a little time or room in your budget.";
+        empty.append(icon, message);
+        suggestions.append(empty);
+        return;
+      }
+
+      for (const idea of matches) {
+        const card = document.createElement("article");
+        card.className = "suggestion";
+        const icon = document.createElement("span");
+        icon.className = "icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = idea.icon;
+        const content = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = idea.title;
+        const detail = document.createElement("p");
+        detail.textContent = idea.detail;
+        const meta = document.createElement("p");
+        meta.className = "meta";
+        meta.textContent = `${idea.tag} · ${idea.cost === 0 ? "Free" : `~$${idea.cost}`}`;
+        content.append(title, detail, meta);
+        card.append(icon, content);
+        suggestions.append(card);
+      }
+    }
+
+    time.addEventListener("input", updateTimeLabel);
+    form.addEventListener("submit", renderIdeas);
+    updateTimeLabel();
+  </script>
+</body>
+</html>

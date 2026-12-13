@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 590" role="img" aria-labelledby="title desc">
+  <title id="title">A winding trail through green hills</title>
+  <desc id="desc">Soft sunset colors above layered sage-green hills, with a path winding toward the horizon.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2d8af"/>
+      <stop offset="1" stop-color="#e8c99e"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ead3a6"/>
+      <stop offset="1" stop-color="#d6b987"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="590" fill="url(#sky)"/>
+  <circle cx="595" cy="170" r="67" fill="#f8edcf" opacity=".8"/>
+  <path d="M0 302c112-72 194-62 294-24 112 42 204-36 309-17 72 13 141 56 197 99v230H0Z" fill="#9baa83"/>
+  <path d="M0 365c117-61 192-14 297 29 99 40 170-59 276-45 89 12 141 72 227 91v150H0Z" fill="#71866e"/>
+  <path d="M0 432c107-52 206 20 295 49 90 29 143-24 242-19 108 5 169 77 263 77v51H0Z" fill="#526f5d"/>
+  <path d="M374 590c39-92 85-126 76-174-7-40-78-44-71-88 4-25 34-41 64-54-78 20-124 49-126 84-3 50 61 60 59 100-2 36-58 72-92 132Z" fill="url(#path)"/>
+  <path d="M98 364c23-35 42-38 61 0m-17 3c15-46 37-54 57 0m412-30c23-35 42-38 61 0m-17 3c15-46 37-54 57 0" fill="none" stroke="#d7ddc4" stroke-linecap="round" stroke-width="8" opacity=".58"/>
+  <g fill="#e1a16e" opacity=".8">
+    <circle cx="104" cy="456" r="4"/><circle cx="143" cy="474" r="3"/><circle cx="693" cy="437" r="4"/>
+    <circle cx="660" cy="461" r="3"/><circle cx="228" cy="524" r="4"/><circle cx="574" cy="511" r="4"/>
+  </g>
+  <path d="M58 62h87" stroke="#526f5d" stroke-width="2"/>
+  <text x="58" y="52" fill="#526f5d" font-family="sans-serif" font-size="12" letter-spacing="3">TAKE THE LONG WAY</text>
+</svg>
